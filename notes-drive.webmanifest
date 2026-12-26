@@ -2,7 +2,7 @@
   "name": "Notes Drive",
   "short_name": "Notes Drive",
   "lang": "it",
-  "id": "/index.html",
+  "id": "/notes-drive/index.html",
   "start_url": "./index.html",
   "scope": "./index.html",
   "display": "standalone",
