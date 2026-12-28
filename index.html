@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!-- saved from url=(0021)https://dashbo.xo.je/ -->
-<html lang="it" class=" anmjxaf idc0_350 qdcuqp yfxdafckyh xqwueyvtq uudfec wibwtty wvehpbkd hpzdillp xnmvcra zomjfrj kwmxqouere msnqfnm xswcjgxllp phjhtx fvtofcltilk noahfft" data-theme="gl-verde"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes Drive 0.46.1</title><link rel="icon" type="image/x-icon" href="img/favicon.ico"><link rel="manifest" href="notes-drive.webmanifest" crossorigin="use-credentials"><meta name="theme-color" content="#1e40af"><link rel="apple-touch-icon" href="notes-icon-192.png"><style>
+<html lang="it" class=" anmjxaf idc0_350 qdcuqp yfxdafckyh xqwueyvtq uudfec wibwtty wvehpbkd hpzdillp xnmvcra zomjfrj kwmxqouere msnqfnm xswcjgxllp phjhtx fvtofcltilk noahfft" data-theme="gl-verde"><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Notes Drive 0.46.8</title><link rel="icon" type="image/x-icon" href="img/favicon.ico"><link rel="manifest" href="notes-drive.webmanifest" crossorigin="use-credentials"><meta name="theme-color" content="#1e40af"><link rel="apple-touch-icon" href="notes-icon-192.png"><style>
 :root{--bg:#efe8d8;--side:#e8e1d0;--card:#f3eddf;--line:#d9d1bd;--tx:#2a2a2a;--mu:#5e5b4d;--ac:#1e40af;--sel:#dcd5c2;--chip:#dfe3f0;--chipt:#3b4a8a}
 @media(prefers-color-scheme:dark){:root{--bg:#1f2326;--side:#1a1d20;--card:#252a2e;--line:#363c41;--tx:#e8e6df;--mu:#a09d92;--ac:#6d8cff;--sel:#2f3539;--chip:#2c3550;--chipt:#aab8ff}}
 *{box-sizing:border-box}html,body{height:100%;margin:0}body{font:14px system-ui,sans-serif;background:var(--bg);color:var(--tx)}
@@ -92,6 +92,34 @@ em{font-style:normal;background:var(--chip);color:var(--chipt);border-radius:5px
 .histrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-top:1px solid var(--line)}
 .histrow small{color:var(--mu);display:block}
 .dlgrow{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+
+/* v0.46.8: su telefono barra laterale a cassetto da sinistra, nascosta in automatico:
+   si apre con ☰ o scorrendo dal bordo sinistro; si chiude scegliendo una sezione,
+   toccando fuori, scorrendo verso sinistra o dopo 5 secondi senza usarla. */
+#ndburger,#ndscrim{display:none}
+@media(max-width:800px){
+ #app{grid-template-rows:1fr auto}
+ #list,#ed{grid-row:1}
+ #bar{grid-row:2}
+ #side{position:fixed;top:0;bottom:0;left:0;z-index:60;width:min(82vw,300px);flex-direction:column;align-items:stretch;overflow-y:auto;overflow-x:hidden;padding:14px 10px;transform:translateX(-105%);transition:transform .25s ease;box-shadow:8px 0 28px #0005}
+ body.nd-side-open #side{transform:translateX(0)}
+ #side .logo{display:block}
+ #side .tg{display:block}
+ #side .r{width:100%;white-space:normal}
+ #side .ft{margin-top:auto;border-top:1px solid var(--line);padding-top:8px;white-space:normal;flex-wrap:wrap}
+ #side .ft button:last-child{flex-basis:100%}
+ #ndburger{display:flex;align-items:center;justify-content:center;position:fixed;top:10px;left:10px;z-index:55;width:42px;height:42px;border-radius:12px;background:var(--side);color:var(--tx);border:1px solid var(--line);box-shadow:0 3px 12px #0003;font-size:20px;line-height:1}
+ body.nd-side-open #ndburger{visibility:hidden}
+ #ndscrim{display:block;position:fixed;inset:0;z-index:59;background:#0007;opacity:0;pointer-events:none;transition:opacity .25s ease}
+ body.nd-side-open #ndscrim{opacity:1;pointer-events:auto}
+ .lh{padding-left:62px}
+ .eh{padding-left:62px}
+ #dlg{z-index:9999!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(0,0,0,.45)}
+ .box{max-width:calc(100vw - 24px);max-height:calc(100dvh - 24px);overflow:auto;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ :root.nd-wall .box{background:rgba(255,255,255,.94)}
+ .cfg3{columns:1}
+}
+@media(max-width:800px) and (prefers-reduced-motion:reduce){#side,#ndscrim{transition:none}}
 </style><script>
 // temi: ogni tema ridefinisce le variabili colore; "auto" (default) segue il sistema come prima
 const TH=[
@@ -119,7 +147,11 @@ const TH=[
  st.textContent=TH.filter(t=>t[2]=='l'||t[2]=='d').map(t=>`:root[data-theme="${t[0]}"]{color-scheme:${t[2]=='l'?'light':'dark'};${V.map((v,i)=>`--${v}:${t[3+i]}`).join(';')}}`).join('\n');
  document.head.appendChild(st);
  try{const t=localStorage.theme;if(t&&TH.some(x=>x[0]==t&&x[0]!='auto'))document.documentElement.dataset.theme=t}catch{}
- try{const g=Math.min(90,Math.max(15,parseInt(localStorage.nd_glass_alpha,10)||55));document.documentElement.style.setProperty('--nd-glass-alpha',String(g/100));document.documentElement.style.setProperty('--nd-glass-pct',g+'%')}catch{}})();
+ try{const g=Math.min(90,Math.max(15,parseInt(localStorage.nd_glass_alpha,10)||55));document.documentElement.style.setProperty('--nd-glass-alpha',String(g/100));document.documentElement.style.setProperty('--nd-glass-pct',g+'%')}catch{}
+ window.ndThemeColor=()=>{try{const m=document.querySelector('meta[name="theme-color"]');if(!m)return;
+  const bg=getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
+  if(bg)m.setAttribute('content',bg)}catch{}};
+ ndThemeColor();})();
 </script><style>:root[data-theme="carta"]{color-scheme:light;--bg:#efe8d8;--side:#e8e1d0;--card:#f3eddf;--line:#d9d1bd;--tx:#2a2a2a;--mu:#5e5b4d;--ac:#1e40af;--sel:#dcd5c2;--chip:#dfe3f0;--chipt:#3b4a8a}
 :root[data-theme="bianco"]{color-scheme:light;--bg:#ffffff;--side:#f3f4f6;--card:#fafafa;--line:#e2e4e8;--tx:#1f2328;--mu:#5f666f;--ac:#1e50be;--sel:#e4e8ef;--chip:#e0e9ff;--chipt:#1e40af}
 :root[data-theme="azzurro"]{color-scheme:light;--bg:#eaf2f8;--side:#dde9f2;--card:#f2f7fb;--line:#c9dae8;--tx:#1d2b36;--mu:#4e606f;--ac:#0b6bcb;--sel:#cddfec;--chip:#d4e6f6;--chipt:#0b4f94}
@@ -718,7 +750,7 @@ line.gml{animation:sldash 1.2s linear infinite;filter:drop-shadow(0 0 2px rgba(1
 :root.nd-wall[data-theme^="gl-"] #list,:root.nd-wall[data-theme^="gl-"] #ed,:root.nd-wall[data-theme^="gl-"] .dc,:root.nd-wall[data-theme^="gl-"] .sr,:root.nd-wall[data-theme^="gl-"] .rcp,:root.nd-wall[data-theme^="gl-"] .lc,:root.nd-wall[data-theme^="gl-"] .vc{background:rgba(255,255,255,.52);border-color:rgba(255,255,255,.75);box-shadow:0 10px 34px rgba(var(--sh),.18),inset 0 1px 0 rgba(255,255,255,.85)}
 :root.nd-wall[data-theme^="gl-"] #side{background:linear-gradient(170deg,color-mix(in srgb,var(--g1) 58%,transparent),color-mix(in srgb,var(--g2) 62%,transparent));border-color:rgba(255,255,255,.22)}
 :root.nd-wall[data-theme^="gl-"] .box{background:rgba(255,255,255,.72)}
-.ndwall img{width:100%;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;margin:6px 0}
+.ndwall img,.ndwall .ndwprev{width:100%;height:110px;object-fit:cover;border-radius:10px;border:1px solid var(--line);display:block;margin:6px 0;background-image:var(--nd-wall-img);background-size:cover;background-position:center}
 .ndwall label{display:flex;align-items:center;gap:8px;margin:8px 0;color:var(--mu)}
 .ndwall label input[type=range]{flex:1;min-width:0}
 .ndwall label b{color:var(--tx);min-width:44px;text-align:right;font-weight:600}
@@ -892,7 +924,7 @@ var qrcode=function(){var t=function(t,r){var e=t,n=g[r],o=null,i=0,a=null,u=[],
 <script>
 const $=s=>document.querySelector(s),T={note:['📄','Note'],vault:['🔑','Vault'],journal:['📓','Agenda'],bookmark:['🔖','Segnalibri'],series:['🎬','Serie TV e Film'],recipe:['🍳','Ricette'],contact:['👤','Contatti']};
 // VERSIONE: da incrementare a ogni modifica del file
-const APP_VER='0.46.1',APP_AUTHOR='Lino Zenithware';
+const APP_VER='0.46.8',APP_AUTHOR='Lino Zenithware';
 // v0.46.1: effetto vetro sul wallpaper come nel Diario — niente foglio chiaro tra i pannelli: contenitori invisibili, vetro solo su sidebar/card/righe/editor/note collegate, wallpaper libero negli spazi; slider «Trasparenza vetro» in Impostazioni (15-90%, default 55%, ricordato su questo browser).
 // v0.46.0: Impostazioni → Sfondo personalizzato: Lino carica un wallpaper a scelta (ridimensionato max 1920px, salvato in IndexedDB solo su questo browser/indirizzo, NON nel JSON sincronizzato) con velo scuro e sfocatura regolabili; con sfondo attivo i pannelli diventano più trasparenti con backdrop blur, così l'effetto vetro si vede come nel Diario. Senza sfondo tutto come prima.
 // v0.45.4: i contatti (anagrafica) sono esclusi dalla vista e dal conteggio di «Tutti» e dai nodi della Mappa; restano in Contatti, Fissate, tag e ricerca.
@@ -931,7 +963,7 @@ const ndWallDb=(op,v)=>new Promise((res,rej)=>{try{const o=indexedDB.open('nd_wa
 function ndWallApply(){const r=document.documentElement;if(NDW.img){r.classList.add('nd-wall');r.style.setProperty('--nd-wall-img','url("'+NDW.img+'")')}else{r.classList.remove('nd-wall');r.style.removeProperty('--nd-wall-img')}r.style.setProperty('--nd-wall-veil',String(Math.min(80,Math.max(0,+NDW.veil||0))/100));r.style.setProperty('--nd-wall-blur',String(Math.min(20,Math.max(0,+NDW.blur||0)))+'px')}
 let ndWallT=0;function ndWallSave(){clearTimeout(ndWallT);ndWallT=setTimeout(()=>{ndWallDb(NDW.img?'set':'del',NDW.img?{img:NDW.img,name:NDW.name,veil:NDW.veil,blur:NDW.blur}:null).catch(e=>alert('Non riesco a salvare lo sfondo su questo browser ('+(e&&e.name||e)+'). Prova con un\'immagine più piccola.'))},250)}
 async function ndWallLoad(){try{const w=await ndWallDb('get');if(w&&w.img){NDW={img:w.img,name:w.name||'',veil:w.veil==null?25:w.veil,blur:w.blur||0};ndWallApply()}}catch{}}
-function ndWallUI(){return`<h3>🖼 Sfondo personalizzato</h3><div class="ndwall"><p>Scegli tu il wallpaper: sta dietro l’interfaccia e i pannelli diventano vetro semitrasparente sopra l’immagine, come nel Diario. Con i temi <b>Vetro</b> l’effetto si vede di più.</p>${NDW.img?`<img src="${NDW.img}" alt="Sfondo attuale"><p style="color:var(--mu)">Sfondo attuale: <b>${esc(NDW.name||'immagine')}</b></p>`:'<p style="color:var(--mu)">Nessuno sfondo caricato.</p>'}<label class="bt">Carica sfondo…<input type="file" id="ndwfile" accept="image/*" hidden></label><button type="button" id="ndwdel" ${NDW.img?'':'disabled'}>Rimuovi sfondo</button><label>Velo scuro<input type="range" id="ndwveil" min="0" max="80" step="1" value="${NDW.veil}"><b id="ndwveilv">${NDW.veil}%</b></label><label>Sfocatura<input type="range" id="ndwblur" min="0" max="20" step="1" value="${NDW.blur}"><b id="ndwblurv">${NDW.blur}px</b></label><label>Trasparenza vetro<input type="range" id="ndglass" min="15" max="90" step="1" value="${NDG}" title="Opacità dei pannelli dei temi Vetro: più basso = più trasparente"><b id="ndglassv">${NDG}%</b></label><button type="button" id="ndglassr" class="ndglass-reset">Ripristina trasparenza (55%)</button><p style="color:var(--mu)"><small>Trasparenza vetro = opacità dei pannelli dei temi <b>Vetro</b> (15% quasi trasparente, 90% quasi opaco). Vale anche senza sfondo, sopra il gradiente del tema.</small></p><p style="color:var(--mu)"><small>Lo sfondo resta su questo browser e su questo indirizzo: non viene sincronizzato col database. Su un altro indirizzo (es. GitHub o zenithware) va caricato di nuovo.</small></p></div>`}
+function ndWallUI(){return`<h3>🖼 Sfondo personalizzato</h3><div class="ndwall"><p>Scegli tu il wallpaper: sta dietro l’interfaccia e i pannelli diventano vetro semitrasparente sopra l’immagine, come nel Diario. Con i temi <b>Vetro</b> l’effetto si vede di più.</p>${NDW.img?`<div class="ndwprev" role="img" aria-label="Sfondo attuale"></div><p style="color:var(--mu)">Sfondo attuale: <b>${esc(NDW.name||'immagine')}</b></p>`:'<p style="color:var(--mu)">Nessuno sfondo caricato.</p>'}<label class="bt">Carica sfondo…<input type="file" id="ndwfile" accept="image/*" hidden></label><button type="button" id="ndwdel" ${NDW.img?'':'disabled'}>Rimuovi sfondo</button><label>Velo scuro<input type="range" id="ndwveil" min="0" max="80" step="1" value="${NDW.veil}"><b id="ndwveilv">${NDW.veil}%</b></label><label>Sfocatura<input type="range" id="ndwblur" min="0" max="20" step="1" value="${NDW.blur}"><b id="ndwblurv">${NDW.blur}px</b></label><label>Trasparenza vetro<input type="range" id="ndglass" min="15" max="90" step="1" value="${NDG}" title="Opacità dei pannelli dei temi Vetro: più basso = più trasparente"><b id="ndglassv">${NDG}%</b></label><button type="button" id="ndglassr" class="ndglass-reset">Ripristina trasparenza (55%)</button><p style="color:var(--mu)"><small>Trasparenza vetro = opacità dei pannelli dei temi <b>Vetro</b> (15% quasi trasparente, 90% quasi opaco). Vale anche senza sfondo, sopra il gradiente del tema.</small></p><p style="color:var(--mu)"><small>Lo sfondo resta su questo browser e su questo indirizzo: non viene sincronizzato col database. Su un altro indirizzo (es. GitHub o zenithware) va caricato di nuovo.</small></p></div>`}
 function ndWallBind(){const f=$('#ndwfile');if(!f)return;f.onchange=()=>ndWallPick(f.files[0]);const d=$('#ndwdel');if(d)d.onclick=async()=>{NDW.img=null;NDW.name='';ndWallApply();try{await ndWallDb('del')}catch{}cfg()};const v=$('#ndwveil'),b=$('#ndwblur');if(v)v.oninput=()=>{NDW.veil=+v.value;$('#ndwveilv').textContent=v.value+'%';ndWallApply();if(NDW.img)ndWallSave()};if(b)b.oninput=()=>{NDW.blur=+b.value;$('#ndwblurv').textContent=b.value+'px';ndWallApply();if(NDW.img)ndWallSave()};const g=$('#ndglass'),gr=$('#ndglassr');if(g){g.oninput=()=>{ndGlassSet(+g.value);$('#ndglassv').textContent=NDG+'%'};g.ondblclick=()=>{g.value=NDG_DEF;g.oninput()}}if(gr)gr.onclick=()=>{ndGlassSet(NDG_DEF);if(g)g.value=NDG_DEF;const gv=$('#ndglassv');if(gv)gv.textContent=NDG_DEF+'%'}}
 async function ndWallPick(file){if(!file)return;if(!/^image\//.test(file.type))return alert('Scegli un file immagine.');try{const bmp=window.createImageBitmap?await createImageBitmap(file):await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=rej;i.src=URL.createObjectURL(file)});const w0=bmp.width,h0=bmp.height,sc=Math.min(1,1920/Math.max(w0,h0)),cv=document.createElement('canvas');cv.width=Math.max(1,Math.round(w0*sc));cv.height=Math.max(1,Math.round(h0*sc));const cx=cv.getContext('2d');cx.fillStyle='#101018';cx.fillRect(0,0,cv.width,cv.height);cx.drawImage(bmp,0,0,cv.width,cv.height);if(bmp.close)bmp.close();NDW.img=cv.toDataURL('image/jpeg',.85);NDW.name=file.name;ndWallApply();await ndWallDb('set',{img:NDW.img,name:NDW.name,veil:NDW.veil,blur:NDW.blur});cfg()}catch(e){alert('Non riesco a caricare/salvare questo sfondo ('+(e&&e.name||e)+'). Prova con un\'altra immagine, magari più piccola.')}}
 ndWallLoad();
@@ -1078,7 +1110,7 @@ function secSet(k,on){SEC={...secRd(),[k]:on?1:0};try{localStorage.nd_sec=JSON.s
  const n=cur&&db.notes[cur],ch=(n&&off(n.t))||off(cat);if(n&&off(n.t))cur=null;if(off(cat))cat='all';
  if(ch||!cur||cat=='dash'||acal.on||cdsh.on)ed();render()}
 addEventListener('change',e=>{const c=e.target.closest&&e.target.closest('[data-sec]');if(c)secSet(c.dataset.sec,c.checked)});
-function setTh(id){try{id=='auto'?localStorage.removeItem('theme'):localStorage.theme=id}catch{}if(id=='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=id;document.querySelectorAll('#thg .sw').forEach(b=>b.classList.toggle('on',b.dataset.th==id))}
+function setTh(id){try{id=='auto'?localStorage.removeItem('theme'):localStorage.theme=id}catch{}if(id=='auto')delete document.documentElement.dataset.theme;else document.documentElement.dataset.theme=id;if(window.ndThemeColor)ndThemeColor();document.querySelectorAll('#thg .sw').forEach(b=>b.classList.toggle('on',b.dataset.th==id))}
 const dbPath=()=>{try{return localStorage.getItem('nd_dbpath')||''}catch{return''}};
 function cfg(){const d=$('#dlg');d.innerHTML=`<div class="box cfgw"><div class="cfh"><h2>⚙ Impostazioni</h2><button type="button" class="cfx" onclick="$('#dlg').hidden=1" title="Chiudi">✕</button></div><div class="cfg3">
 <section class="cfs"><h3>Questo dispositivo</h3><p>Il nome compare in basso a sinistra accanto all’orario dell’ultimo salvataggio, così sai da quale dispositivo è partito.</p><input id="dv" class="dv" maxlength="40" placeholder="Es. PC ufficio, iPhone di Marco…" value="${esc(dev())}" autocomplete="off"></section>
@@ -3495,5 +3527,43 @@ host.addEventListener('dragover',e=>e.preventDefault());host.addEventListener('d
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => navigator.serviceWorker.register('notes-sw.js', {scope: './index.html'}).catch(()=>{}));
 }
+</script>
+
+<script>
+(()=>{ /* v0.46.2 cassetto laterale telefono */
+ const side=document.getElementById('side'); if(!side)return;
+ const burger=document.createElement('button'); burger.id='ndburger'; burger.type='button';
+ burger.textContent='☰'; burger.title='Apri le sezioni'; burger.setAttribute('aria-label','Apri le sezioni');
+ const scrim=document.createElement('div'); scrim.id='ndscrim';
+ /* velo e pulsante dentro #app: fuori, il velo (z 59) copriva il cassetto,
+   che sta nello stacking di #app (z 1) nonostante il suo z 60: ogni tocco chiudeva */
+ (document.getElementById('app')||document.body).append(burger,scrim);
+ const phone=()=>matchMedia('(max-width:800px)').matches;
+ let timer=0;
+ const arm=()=>{clearTimeout(timer); if(phone()&&document.body.classList.contains('nd-side-open'))timer=setTimeout(close,5000)};
+ const open=()=>{if(!phone())return;document.body.classList.add('nd-side-open');arm()};
+ const close=()=>{document.body.classList.remove('nd-side-open');clearTimeout(timer)};
+ burger.addEventListener('click',open);
+ scrim.addEventListener('click',close);
+ side.addEventListener('pointerdown',arm,true);
+ side.addEventListener('click',e=>{
+   const b=e.target.closest('button');
+   if(b&&/Impostazioni/.test(b.textContent)){e.preventDefault();e.stopPropagation();close();
+     setTimeout(()=>{try{cfg()}catch(err){alert('Impostazioni: '+err.message)}},300);return}
+   if(e.target.closest('[data-grip],[data-mv],[data-tg]')){arm();return}
+   if(b)setTimeout(close,60);
+ },true);
+ addEventListener('keydown',e=>{if(e.key==='Escape')close()});
+ addEventListener('resize',()=>{if(!phone())close()});
+ let sx=0,sy=0,fromEdge=false,fromSide=false;
+ addEventListener('touchstart',e=>{const t=e.changedTouches[0];sx=t.clientX;sy=t.clientY;
+   fromEdge=phone()&&sx<=24&&!document.body.classList.contains('nd-side-open');
+   fromSide=phone()&&document.body.classList.contains('nd-side-open')&&!!e.target.closest('#side');
+ },{passive:true});
+ addEventListener('touchend',e=>{const t=e.changedTouches[0],dx=t.clientX-sx,dy=t.clientY-sy;
+   if(Math.abs(dx)<55||Math.abs(dx)<Math.abs(dy)*1.4)return;
+   if(fromEdge&&dx>0)open(); else if(fromSide&&dx<0)close();
+ },{passive:true});
+})();
 </script>
 </body></html>
